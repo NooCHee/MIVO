@@ -1,0 +1,108 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    background-color: rgb(14, 3, 70);
+}
+
+.block {
+    display: block;
+    width: 100%;
+    border: none;
+    background-color: #c6d6fb;
+    padding: 60px;
+    font-size: 20px;
+    text-align: center;
+    font-family: 'calibri';
+    font-weight: bold;
+    margin-bottom: 5px;
+    margin-top: 2px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.325);
+    border-radius: 13px;
+}
+
+.block:hover {
+    background-color: rgb(245, 244, 154);
+}
+
+.MainLayout {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+
+.leftPanel {
+    width: 60%;
+}
+
+.RightPanel {
+    width: 40%;
+    background-color: rgb(28, 11, 115);
+    border-radius: 15px;
+    margin-left: 10px;
+    margin-bottom: 5px;
+    margin-top: 2px;
+}
+
+.FirstBlock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px
+}
+
+.SecondBlock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px
+}
+
+.ThirdBlock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px
+}
+
+.optionButton {
+    display: block;
+    width: 95%;
+    background-color: #e6eea2;
+    padding: 20px;
+    font-size: 20px;
+    font-family: 'calibri';
+    font-weight: bold;
+    text-align: center;
+    margin: 10px;
+    border-color: navy;
+    border-radius: 13px;
+}
+
+.optionButton:hover {
+    background-color: rgb(171, 197, 238);
+}
+
+.MonitoringPanel {
+    background-color: rgb(28, 11, 115);
+    width: auto;
+    margin: 10px 0px 0 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 13px;
+    padding: 5px;
+    height: 150px;
+}
+
+.HeartRate,
+.PatientStatus,
+.CaretakerAlert {
+    background-color: rgb(3, 0, 77);
+    border-radius: 7px;
+    padding: 15px;
+    height: 100px;
+    flex: 1;
+    margin: 5px;
+    font-size: 20px;
+    text-align: left;
+    color: #c6d6fb;
+    font-family: 'calibri';
+}

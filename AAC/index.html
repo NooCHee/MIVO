@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>AAC</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="container">
+    <div class="MainLayout">
+      <div class="LeftPanel">
+        <div class="FirstBlock">
+          <button type="button" class="block" data-category="Water">
+            WATER
+          </button>
+
+          <button type="button" class="block" data-category="Food">FOOD</button>
+
+          <button type="button" class="block" data-category="Pain">
+            IN PAIN
+          </button>
+        </div>
+
+        <div class="SecondBlock">
+          <button type="button" class="block" data-category="Toilet">
+            NEED BATHROOM
+          </button>
+
+          <button type="button" class="block" data-category="Sleep">
+            NEED TO SLEEP
+          </button>
+
+          <button type="button" class="block" data-category="TurnMe">
+            TURN ME
+          </button>
+        </div>
+
+        <div class="ThirdBlock">
+          <button type="button" class="block">YES</button>
+
+          <button type="button" class="block">NO</button>
+
+          <button type="button" class="block" data-category="Help">
+            CALL CARETAKER
+          </button>
+        </div>
+      </div>
+
+      <div class="RightPanel" id="optionsPanel"></div>
+    </div>
+    <div class="MonitoringPanel">
+      <div class="HeartRate">
+        <h3>HEART RATE</h3>
+<p>
+    <span id="heartRateValue">-- BPM</span>
+    <span id="spo2Value"> | SpO₂: --%</span>
+</p>
+      </div>
+
+      <div class="PatientStatus">
+        <h3>PATIENT STATUS</h3>
+        <p id="patientStatus">Waiting for sensor...</p>
+      </div>
+
+      <div class="CaretakerAlert">
+        <h3>CARETAKER ALERT</h3>
+        <p id="alertMessage">NO ACTIVE ALERTS</p>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

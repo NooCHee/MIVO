@@ -1,0 +1,32 @@
+# Python environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Git
+.git/
+
+# Temporary files
+*.tmp
+*.log
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node dependencies
+node_modules/
+
+# Python virtual environments
+.venv/
+venv/
+
+# Large temporary files
+*.log
