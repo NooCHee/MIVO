@@ -1,12 +1,6 @@
 
 const panel = document.getElementById("optionsPanel");
-function playClickSound() {
-    const audio = new Audio(
-        "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
-    );
-    audio.volume = 0.5;
-    audio.play().catch(error => console.log(error));
-}
+
 const options = {
     Water: ["I'm thirsty", "I need help drinking", "Warm water", "Cold Water", "Tea", "Juice"],
     Food: ["I'm hungry", "I want something to eat", "I don't like this food"],
@@ -14,6 +8,8 @@ const options = {
     Toilet: ["I need the toilet", "I need help using the toilet"],
     Sleep: ["I want to sleep in bed", "I want to Incline nap"],
     TurnMe: ["Turn me left", "Turn me right", "Please change my position"],
+    No: ["No"],
+    Yes: ["Yes"],
     Help: ["I need help", "Please call my caretaker"]
 };
 
@@ -23,22 +19,30 @@ const HIGH_BPM = 100;
 const ALERT_CONFIRM = 4;
 
 // AAC VOICE OUTPUT
-
 function speak(message) {
-    if (!("speechSynthesis" in window)) {
-        console.error("Speech synthesis is not supported.");
+    if (!window.speechSynthesis) {
+        alert("Text-to-speech is not supported in this browser.");
         return;
     }
 
     window.speechSynthesis.cancel();
 
+    const voices = window.speechSynthesis.getVoices();
+
+    const femaleVoice = voices.find(voice =>
+        /female|zira|samantha|aria|jenny/i.test(voice.name)
+    );
+
     const speech = new SpeechSynthesisUtterance(message);
+
+    speech.voice = femaleVoice || null;
     speech.lang = "en-US";
     speech.rate = 0.9;
+    speech.pitch = 1.1;
+    speech.volume = 1;
 
     window.speechSynthesis.speak(speech);
 }
-
 function showOptions(category) {
     panel.innerHTML = "";
 
@@ -58,9 +62,49 @@ function showOptions(category) {
     }
 }
 
-document.querySelectorAll("[data-category]").forEach(button => {
+
+const categoryButtons = Array.from(
+    document.querySelectorAll("[data-category]")
+);
+
+let currentCategory = null;
+let selectedCategoryIndex = 0;
+let selectedOptionIndex = 0;
+
+function getOptionButtons() {
+    return Array.from(panel.querySelectorAll(".optionButton"));
+}
+
+function highlightCurrent() {
+    categoryButtons.forEach(btn => {
+        btn.style.outline = "";
+    });
+
+    const optionButtons = getOptionButtons();
+
+    optionButtons.forEach(btn => {
+        btn.style.outline = "";
+    });
+
+    const selected = currentCategory
+        ? optionButtons[selectedOptionIndex]
+        : categoryButtons[selectedCategoryIndex];
+
+    if (selected) {
+        selected.style.outline = "4px solid #45B1E8";
+        selected.style.outlineOffset = "3px";
+    }
+}
+
+categoryButtons.forEach((button, index) => {
     button.addEventListener("click", function () {
-        showOptions(this.dataset.category);
+        currentCategory = this.dataset.category;
+        selectedCategoryIndex = index;
+        selectedOptionIndex = 0;
+
+        speak(currentCategory);
+        showOptions(currentCategory);
+        highlightCurrent();
     });
 });
 
@@ -343,3 +387,53 @@ if ("serial" in navigator) {
 
     reconnectAuthorizedSensor();
 }
+
+const gestureSocket = new WebSocket("ws://localhost:8765");
+
+gestureSocket.onopen = () => {
+    gestureSocket.send("AAC");
+    console.log("MIVO gesture connection established");
+};
+
+gestureSocket.onmessage = (event) => {
+    const gesture = event.data;
+    console.log("Received gesture:", gesture);
+
+    const optionButtons = getOptionButtons();
+
+    // Eyebrows: move highlight
+    if (gesture === "EYEBROWS RAISED") {
+
+        if (!currentCategory) {
+            selectedCategoryIndex =
+                (selectedCategoryIndex + 1) % categoryButtons.length;
+        } else if (optionButtons.length > 0) {
+            selectedOptionIndex =
+                (selectedOptionIndex + 1) % optionButtons.length;
+        }
+
+        highlightCurrent();
+    }
+
+    // Squint: select category
+    else if (gesture === "SQUINT" && !currentCategory) {
+        categoryButtons[selectedCategoryIndex]?.click();
+    }
+
+    // Blink: select and speak phrase
+    else if (gesture === "BLINK" && currentCategory) {
+        optionButtons[selectedOptionIndex]?.click();
+    }
+
+    // Mouth open: return to categories
+    else if (gesture === "MOUTH OPEN" && currentCategory) {
+        currentCategory = null;
+        selectedOptionIndex = 0;
+        panel.innerHTML = "";
+        highlightCurrent();
+    }
+};
+
+gestureSocket.onclose = () => {
+    console.log("MIVO gesture connection closed");
+};
