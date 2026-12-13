@@ -1,6 +1,12 @@
 
 const panel = document.getElementById("optionsPanel");
-
+function playClickSound() {
+    const audio = new Audio(
+        "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
+    );
+    audio.volume = 0.5;
+    audio.play().catch(error => console.log(error));
+}
 const options = {
     Water: ["I'm thirsty", "I need help drinking", "Warm water", "Cold Water", "Tea", "Juice"],
     Food: ["I'm hungry", "I want something to eat", "I don't like this food"],
@@ -11,27 +17,50 @@ const options = {
     Help: ["I need help", "Please call my caretaker"]
 };
 
-// AAC BUTTONS
+// SETTINGS
+const LOW_BPM = 75;
+const HIGH_BPM = 100;
+const ALERT_CONFIRM = 4;
+
+// AAC VOICE OUTPUT
+
+function speak(message) {
+    if (!("speechSynthesis" in window)) {
+        console.error("Speech synthesis is not supported.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+
+    window.speechSynthesis.speak(speech);
+}
 
 function showOptions(category) {
     panel.innerHTML = "";
 
     const selectedOptions = options[category];
+    if (!selectedOptions) return;
 
     for (const phrase of selectedOptions) {
         const btn = document.createElement("button");
         btn.classList.add("optionButton");
         btn.textContent = phrase;
+
+        btn.addEventListener("click", () => {
+            speak(phrase);
+        });
+
         panel.appendChild(btn);
     }
 }
 
-const categoryButtons = document.querySelectorAll("[data-category]");
-
-categoryButtons.forEach(button => {
+document.querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", function () {
-        const category = this.dataset.category;
-        showOptions(category);
+        showOptions(this.dataset.category);
     });
 });
 
@@ -47,6 +76,51 @@ const monitoringPanel = document.querySelector(".MonitoringPanel");
 let serialPort = null;
 let isReading = false;
 
+// ALERT TRACKING
+
+let lowCount = 0;
+let highCount = 0;
+let lastSpokenAlert = "";
+
+function resetAlerts() {
+    lowCount = 0;
+    highCount = 0;
+    lastSpokenAlert = "";
+
+    alertMessage.textContent = "NO ACTIVE ALERTS";
+    alertMessage.style.color = "";
+}
+
+function showAlert(type) {
+    let message = "";
+
+    if (type === "LOW") {
+        message = "LOW HEART RATE (DEMO)";
+    } else if (type === "HIGH") {
+        message = "HIGH HEART RATE (DEMO)";
+    } else if (type === "SPO2") {
+        message = "LOW SpO₂ (DEMO)";
+    } else {
+        return;
+    }
+
+    alertMessage.textContent = message;
+    alertMessage.style.color = "red";
+    patientStatus.textContent = "Check sensor reading";
+
+    if (lastSpokenAlert !== type) {
+        lastSpokenAlert = type;
+
+        if (type === "LOW") {
+            speak("Warning. Low heart rate.");
+        } else if (type === "HIGH") {
+            speak("Warning. High heart rate.");
+        } else if (type === "SPO2") {
+            speak("Warning. Low oxygen saturation estimate.");
+        }
+    }
+}
+
 
 // PROCESS SENSOR DATA
 
@@ -58,41 +132,65 @@ function processSensorLine(line) {
     const bpmMatch = line.match(/Heart Rate:\s*([\d.]+)\s*BPM/i);
     const spo2Match = line.match(/SpO2 estimate:\s*([\d.]+)%/i);
 
+    // HEART RATE
+
     if (bpmMatch) {
         const bpm = Number(bpmMatch[1]);
-        heartRateValue.textContent = `${Math.round(bpm)} BPM`;
 
+        heartRateValue.textContent = `${Math.round(bpm)} BPM`;
         patientStatus.textContent = "Reading received";
 
-        if (bpm >= 75 && bpm <= 100) {
-            alertMessage.textContent = "NO ACTIVE ALERTS";
-            alertMessage.style.color = "";
+        if (bpm < LOW_BPM) {
+            lowCount++;
+            highCount = 0;
+
+            if (lowCount >= ALERT_CONFIRM) {
+                showAlert("LOW");
+            }
+        }
+
+        else if (bpm > HIGH_BPM) {
+            highCount++;
+            lowCount = 0;
+
+            if (highCount >= ALERT_CONFIRM) {
+                showAlert("HIGH");
+            }
+        }
+
+        else {
+            lowCount = 0;
+            highCount = 0;
+            resetAlerts();
         }
     }
 
+    // BLOOD OXYGEN ESTIMATE
+
     if (spo2Match) {
-        spo2Value.textContent = ` | SpO₂: ${spo2Match[1]}%`;
-    } else if (/SpO2 estimate:\s*Unavailable/i.test(line)) {
+        const spo2 = Number(spo2Match[1]);
+        spo2Value.textContent = ` | SpO₂: ${spo2}%`;
+    }
+
+    else if (/SpO2 estimate:\s*Unavailable/i.test(line)) {
         spo2Value.textContent = " | SpO₂: --%";
     }
 
+    // ESP32 ALERT MESSAGES
+
     if (/ALERT:\s*LOW HEART RATE/i.test(line)) {
-        alertMessage.textContent = "LOW HEART RATE (DEMO)";
-        alertMessage.style.color = "red";
-        patientStatus.textContent = "Check sensor reading";
+        showAlert("LOW");
     }
 
     else if (/ALERT:\s*HIGH HEART RATE/i.test(line)) {
-        alertMessage.textContent = "HIGH HEART RATE (DEMO)";
-        alertMessage.style.color = "red";
-        patientStatus.textContent = "Check sensor reading";
+        showAlert("HIGH");
     }
 
-    else if (/ALERT:\s*LOW SPO2/i.test(line)) {
-        alertMessage.textContent = "LOW SpO₂ (DEMO)";
-        alertMessage.style.color = "red";
-        patientStatus.textContent = "Check sensor reading";
+    else if (/ALERT:\s*LOW SpO2/i.test(line)) {
+        showAlert("SPO2");
     }
+
+    // SENSOR STATUS
 
     if (/SIGNAL UNRELIABLE/i.test(line)) {
         patientStatus.textContent = "Signal unreliable - keep still";
@@ -102,6 +200,9 @@ function processSensorLine(line) {
         patientStatus.textContent = "Signal lost - place finger";
         heartRateValue.textContent = "-- BPM";
         spo2Value.textContent = " | SpO₂: --%";
+        lowCount = 0;
+        highCount = 0;
+        resetAlerts();
     }
 
     else if (/Measuring/i.test(line)) {
@@ -112,6 +213,9 @@ function processSensorLine(line) {
         patientStatus.textContent = "Place finger on sensor";
         heartRateValue.textContent = "-- BPM";
         spo2Value.textContent = " | SpO₂: --%";
+        lowCount = 0;
+        highCount = 0;
+        resetAlerts();
     }
 }
 
@@ -156,6 +260,7 @@ async function connectToSensor(port) {
     } catch (error) {
         console.error("Sensor connection error:", error);
         patientStatus.textContent = "Sensor disconnected";
+
     } finally {
         isReading = false;
         serialPort = null;
@@ -172,16 +277,19 @@ async function connectToSensor(port) {
 
 
 // FIRST-TIME CONNECTION
-// Click the monitoring panel to grant browser permission.
 
 monitoringPanel.addEventListener("click", async () => {
     if (!("serial" in navigator)) {
-        patientStatus.textContent =
-            "Use Chrome or Edge on localhost";
+        patientStatus.textContent = "Use Chrome or Edge on localhost";
         return;
     }
 
     if (isReading) return;
+
+    // Initialize speech from a user interaction.
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+    }
 
     try {
         const ports = await navigator.serial.getPorts();
@@ -203,7 +311,7 @@ monitoringPanel.addEventListener("click", async () => {
 });
 
 
-// AUTOMATIC RECONNECTION AFTER PERMISSION
+// AUTOMATIC RECONNECTION
 
 async function reconnectAuthorizedSensor() {
     if (!("serial" in navigator)) return;
@@ -230,8 +338,7 @@ if ("serial" in navigator) {
         patientStatus.textContent = "Sensor disconnected";
         heartRateValue.textContent = "-- BPM";
         spo2Value.textContent = " | SpO₂: --%";
-        alertMessage.textContent = "NO ACTIVE ALERTS";
-        alertMessage.style.color = "";
+        resetAlerts();
     });
 
     reconnectAuthorizedSensor();

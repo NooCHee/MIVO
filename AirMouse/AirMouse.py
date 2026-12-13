@@ -1,4 +1,3 @@
-
 import struct
 import time
 from machine import I2C, Pin

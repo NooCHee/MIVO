@@ -12,8 +12,8 @@ UPDATE = RATE // 2
 SETTLING = RATE // 2
 
 # Demonstration limits for an adult at rest, not clinical alarm settings.
-LOW_BPM = 60
-HIGH_BPM = 110
+LOW_BPM = 75
+HIGH_BPM = 100
 LOW_SPO2 = 90  # Demonstration only, not a clinical alarm limit.
 ALERT_CONFIRM = 4
 i2c = None
@@ -59,7 +59,7 @@ def sample():
 def ac_signal(values):
     # Suppress high-frequency noise and slow changes in finger pressure.
     smooth = [(values[i-1] + values[i] + values[i+1]) / 3
-              for i in range(1, len(values)-1)]
+            for i in range(1, len(values)-1)]
     half = RATE
     total = sum(smooth[:2*half+1])
     result = []
@@ -110,7 +110,7 @@ def estimate(red, ir):
         ci = correlation(v[:-lag], v[lag:])
         scores.append(min(cr, ci))
     peaks = [j for j in range(1, len(scores)-1)
-             if scores[j] > scores[j-1] and scores[j] >= scores[j+1]]
+            if scores[j] > scores[j-1] and scores[j] >= scores[j+1]]
     if not peaks:
         return None, None
     best = max(scores[j] for j in peaks)
@@ -192,7 +192,7 @@ def monitor():
             alert.reset()
             oxygen_count = 0
             status("ALERT: SIGNAL LOST - keep still" if had_reading
-                   else "Signal lost - keep still")
+                else "Signal lost - keep still")
             had_reading = False
             last = ticks_ms()
         available = (read(0x04)-read(0x06)) & 31
@@ -241,7 +241,7 @@ def monitor():
                     had_reading = True
                     state = ""
                     print("Heart Rate:", bpm, "BPM",
-                          "| SpO2 estimate:", str(spo2)+"%" if spo2 is not None else "Unavailable")
+                        "| SpO2 estimate:", str(spo2)+"%" if spo2 is not None else "Unavailable")
                     active = alert.observe(bpm)
                     if active:
                         print("ALERT:", active, "HEART RATE -", bpm, "BPM (demo)")
