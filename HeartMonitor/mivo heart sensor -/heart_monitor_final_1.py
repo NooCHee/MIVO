@@ -1,5 +1,5 @@
 # MAX30102 + ESP32-S3 / MicroPython
-# Educational prototype, not a validated clinical pulse oximeter.
+
 from machine import Pin, SoftI2C
 from time import sleep_ms, ticks_ms, ticks_diff
 from math import sqrt
@@ -11,10 +11,10 @@ WINDOW = RATE * 10
 UPDATE = RATE // 2
 SETTLING = RATE // 2
 
-# Demonstration limits for an adult at rest, not clinical alarm settings.
+# Demonstration limits for an adult at rest.
 LOW_BPM = 75
 HIGH_BPM = 100
-LOW_SPO2 = 90  # Demonstration only, not a clinical alarm limit.
+LOW_SPO2 = 90  
 ALERT_CONFIRM = 4
 i2c = None
 
@@ -236,7 +236,7 @@ def monitor():
                     alert.reset()
                     oxygen_count = 0
                     status("ALERT: SIGNAL UNRELIABLE - keep still" if had_reading
-                           else "Measuring - keep still")
+                        else "Measuring - keep still")
                 else:
                     had_reading = True
                     state = ""

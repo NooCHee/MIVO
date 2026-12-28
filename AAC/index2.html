@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>AAC</title>
+    <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body class="container">
+    <nav class="topbar">
+    <!-- Keyboard Mode -->
+    <button
+        type="button"
+        class="nav-icon"
+        id="keyboardMode"
+        aria-label="Keyboard mode"
+        title="Keyboard mode"
+    >
+        <svg
+        viewBox="0 0 24 24"
+        width="23"
+        height="23"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        >
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M7 9h1 M11 9h1 M15 9h1 M7 12h1 M11 12h1 M15 12h1 M9 16h6" />
+        </svg>
+    </button>
+
+    <div class="nav-controls">
+        <!-- Theme Toggle -->
+        <button
+        type="button"
+        class="nav-icon"
+        id="themeToggle"
+        aria-label="Toggle theme"
+        title="Toggle theme"
+        >
+        <svg
+            id="themeIcon"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+        >
+            <path
+            d="M20.9 13A9 9 0 0 1 11 3.1
+                        9 9 0 1 0 20.9 13Z"
+            />
+        </svg>
+        </button>
+
+        <!-- Language Toggle -->
+        <div class="language-switch">
+        <button type="button" class="language-option active" id="kuButton">
+            کوردی
+        </button>
+
+        <button type="button" class="language-option" id="enButton">
+            ئینگلیزی
+        </button>
+        </div>
+    </div>
+    </nav>
+    <div class="MainLayout">
+    <div class="LeftPanel">
+        <div class="FirstBlock">
+        <button type="button" class="block" data-category="Thirsty">
+            ئاو
+        </button>
+
+        <button type="button" class="block" data-category="Food">خواردن</button>
+
+        <button type="button" class="block" data-category="Pain">
+            ئازار
+        </button>
+        </div>
+
+        <div class="SecondBlock">
+        <button type="button" class="block" data-category="Toilet">
+            دەست شۆر
+        </button>
+
+        <button type="button" class="block" data-category="Sleep">
+            خەوتن
+        </button>
+
+        <button type="button" class="block" data-category="TurnMe">
+            بمسوڕێنە
+        </button>
+        </div>
+
+        <div class="ThirdBlock">
+        <button type="button" class="block" data-category="Yes">بەڵێ</button>
+
+        <button type="button" class="block" data-category="No">نەخێر</button>
+
+        <button type="button" class="block" data-category="Help">
+            چاودێریکەر
+        </button>
+        </div>
+    </div>
+
+    <div class="RightPanel" id="optionsPanel"></div>
+
+<!-- Kurdish Keyboard Mode -->
+<div class="KeyboardMode" id="keyboardScreen" hidden>
+
+    <div class="KeyboardSuggestions">
+        <h3>ڕستە پێشنیارکراوەکان</h3>
+        <div id="suggestionList">
+            <button class="suggestion">یارمەتیم بدە</button>
+            <button class="suggestion">ئاوم دەوێت</button>
+            <button class="suggestion">برسیمە</button>
+        </div>
+    </div>
+
+    <div class="KeyboardText" id="typedText">
+        دەست بە نووسین بکە...
+    </div>
+
+    <div class="KeyboardKeys">
+
+        <div class="KeyRow">
+            <button class="key">ج</button>
+            <button class="key">ح</button>
+            <button class="key">خ</button>
+            <button class="key">‌‌ه</button>
+            <button class="key">ع</button>
+            <button class="key">غ</button>
+            <button class="key">ف</button>
+            <button class="key">ڤ</button>
+            <button class="key">ق</button>
+            <button class="key">پ</button>
+            <button class="key">چ</button>
+        </div>
+
+        <div class="KeyRow">
+            <button class="key">گ</button>
+            <button class="key">ک</button>
+            <button class="key">م</button>
+            <button class="key">ن</button>
+            <button class="key">ت</button>
+            <button class="key">ا</button>
+            <button class="key">ل</button>
+            <button class="key">ب</button>
+            <button class="key">ی</button>
+            <button class="key">س</button>
+            <button class="key">ش</button>
+
+        </div>
+
+        <div class="KeyRow">
+            <button class="key key-delete">⌫</button>
+            <button class="key">د</button>
+            <button class="key">ۆ</button>
+            <button class="key">ز</button>
+            <button class="key">و</button>
+            <button class="key">ە</button>
+            <button class="key">ڵ</button>
+            <button class="key">ێ</button>
+            <button class="key">ر</button>
+            <button class="key">ڕ</button>
+            <button class="key">ئ</button>
+
+            
+        </div>
+
+        <div class="KeyRow">
+            <button class="key key-special" data-action="clear">پاککردنەوە</button>
+            <button class="key key-space">بۆشایی</button>
+            <button class="key key-special" data-action="speak">قسەکردن</button>
+        </div>
+
+        </div>
+</div>
+</div>
+
+    <div class="MonitoringPanel">
+    <div class="HeartRate">
+        <h3>لێیانی دڵ</h3>
+        <p>
+        <span id="heartRateValue">-- BPM</span>
+        <span id="spo2Value"> | SpO₂: --%</span>
+        </p>
+    </div>
+
+    <div class="PatientStatus">
+        <h3>دۆخی نەخۆش</h3>
+        <p id="patientStatus">چاوەروانی سێنسەر</p>
+    </div>
+
+    <div class="CaretakerAlert">
+        <h3>
+            ئاگاداری چاودێریکەر
+        </h3>
+        <p id="alertMessage">هیچ ئاگاداریەک نییە</p>
+    </div>
+    </div>
+    <script src="app.js"></script>
+    </body>
+</html>

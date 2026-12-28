@@ -1,108 +1,763 @@
+/* =========================
+GLOBAL
+========================= */
+@font-face {
+    font-family: 'calibri';
+    src: url('./fonts/Rudaw4.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+html[lang="ckb"] body {
+    font-family: 'calibri', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    font-family: Calibri, sans-serif;
+}
+
 .container {
+    height: 100vh;
+    height: 100dvh;
+    padding: 5px 20px 20px;
     display: flex;
     flex-direction: column;
-    background-color: rgb(14, 3, 70);
+    gap: 16px;
+    overflow: hidden;
+
+    background: #0b1730;
+    color: #eaf2ff;
+    transition: background 0.3s, color 0.3s;
 }
 
-.block {
-    display: block;
+/* =========================
+NAVBAR
+========================= */
+
+.topbar {
     width: 100%;
-    border: none;
-    background-color: #c6d6fb;
-    padding: 60px;
-    font-size: 20px;
-    text-align: center;
-    font-family: 'calibri';
-    font-weight: bold;
-    margin-bottom: 5px;
-    margin-top: 2px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.325);
-    border-radius: 13px;
+    min-height: 25px;
+    padding: 0px 10px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #c6d6fb;
+    color: #14284b;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
 }
 
-.block:hover {
-    background-color: rgb(245, 244, 154);
+.nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
 }
+
+.nav-icon {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.nav-icon:hover {
+    background: rgba(60, 110, 180, 0.15);
+}
+
+.language-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.language-option {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 20px;
+    opacity: 0.65;
+    transition: 0.2s ease;
+}
+
+.language-option:hover {
+    background: rgba(60, 110, 180, 0.18);
+    opacity: 1;
+    color: #2469c7;
+}
+
+.language-option.active {
+    opacity: 1;
+    color: #2469c7;
+}
+
+/* =========================
+MAIN LAYOUT
+========================= */
 
 .MainLayout {
-    display: flex;
-    flex-direction: row;
+    flex: 1;
+    min-height: 0;
     width: 100%;
+    display: flex;
+    gap: 12px;
 }
 
-.leftPanel {
+.LeftPanel {
     width: 60%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.FirstBlock,
+.SecondBlock,
+.ThirdBlock {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
 }
 
 .RightPanel {
     width: 40%;
-    background-color: rgb(28, 11, 115);
+    min-height: 0;
+    overflow-y: auto;
+    background: #1c0b73;
     border-radius: 15px;
-    margin-left: 10px;
-    margin-bottom: 5px;
-    margin-top: 2px;
+    position: relative;
+    z-index: 2;
 }
 
-.FirstBlock {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px
+/* =========================
+AAC BUTTONS
+========================= */
+
+.block {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 12px;
+    border: none;
+    border-radius: 13px;
+
+    background: #c6d6fb;
+    color: #14284b;
+    font-size: clamp(14px, 1.4vw, 20px);
+    font-weight: bold;
+    text-align: center;
+
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
 }
 
-.SecondBlock {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px
-}
-
-.ThirdBlock {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px
+.block:hover {
+    background: #f5f49a;
 }
 
 .optionButton {
-    display: block;
-    width: 95%;
-    background-color: #e6eea2;
-    padding: 20px;
-    font-size: 20px;
-    font-family: 'calibri';
+    width: calc(100% - 16px);
+    padding: 10px;
+    margin: 8px;
+    border: 1px solid navy;
+    border-radius: 10px;
+
+    background: #e6eea2;
+    font-size: clamp(13px, 1.2vw, 17px);
     font-weight: bold;
     text-align: center;
-    margin: 10px;
-    border-color: navy;
-    border-radius: 13px;
+    cursor: pointer;
+    min-height: 60px;
 }
 
 .optionButton:hover {
-    background-color: rgb(171, 197, 238);
+    background: #abc5ee;
 }
 
+/* =========================
+MONITORING PANEL
+========================= */
+
 .MonitoringPanel {
-    background-color: rgb(28, 11, 115);
-    width: auto;
-    margin: 10px 0px 0 0;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 13px;
+    flex-shrink: 0;
+    height: 125px;
     padding: 5px;
-    height: 150px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #1c0b73;
+    border-radius: 13px;
+
+
+    position: relative;
+    z-index: 1;
+
+}
+
+
+.HeartRate,
+.PatientStatus,
+.CaretakerAlert {
+    height: 100px;
+    flex: 1;
+    min-width: 0;
+    margin: 5px;
+    padding: 10px;
+
+    background: #03004d;
+    color: #c6d6fb;
+    border-radius: 7px;
+
+    font-size: 18px;
+    text-align: left;
 }
 
 .HeartRate,
 .PatientStatus,
 .CaretakerAlert {
-    background-color: rgb(3, 0, 77);
-    border-radius: 7px;
-    padding: 15px;
-    height: 100px;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+}
+
+/* =========================
+LIGHT THEME
+========================= */
+
+.container.light-theme {
+    background: #a9bad7;
+    color: #14284b;
+}
+
+.light-theme .topbar {
+    background: #14284b;
+    color: #edf4ff;
+}
+
+.light-theme .RightPanel,
+.light-theme .MonitoringPanel {
+    background: #cbdcf8;
+}
+
+.light-theme .HeartRate,
+.light-theme .PatientStatus,
+.light-theme .CaretakerAlert {
+    background: #9cb1db;
+    color: #14284b;
+}
+
+/* =========================
+TABLET
+========================= */
+
+@media (max-width: 800px) {
+    .block {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .optionButton {
+        font-size: 16px;
+    }
+
+    .HeartRate,
+    .PatientStatus,
+    .CaretakerAlert {
+        font-size: 15px;
+    }
+}
+
+/* =========================
+MOBILE
+========================= */
+
+@media (max-width: 600px) {
+    .container {
+        height: auto;
+        min-height: 100dvh;
+        overflow: auto;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .topbar {
+        min-height: 54px;
+        padding: 7px 13px;
+    }
+
+    .nav-controls {
+        gap: 12px;
+    }
+
+    .nav-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .language-switch {
+        gap: 7px;
+    }
+
+    .language-option {
+        font-size: 14px;
+    }
+
+    .MainLayout {
+        flex-direction: column;
+    }
+
+    .LeftPanel,
+    .RightPanel {
+        width: 100%;
+    }
+
+    .FirstBlock,
+    .SecondBlock,
+    .ThirdBlock {
+        min-height: 100px;
+    }
+
+    .block {
+        min-height: 90px;
+    }
+
+    .RightPanel {
+        min-height: 200px;
+    }
+
+    .MonitoringPanel {
+        height: auto;
+        flex-direction: column;
+    }
+
+    .HeartRate,
+    .PatientStatus,
+    .CaretakerAlert {
+        width: calc(100% - 10px);
+        min-height: 80px;
+    }
+}
+
+html[lang="ckb"] .optionButton {
+    font-family: 'calibri', sans-serif;
+    font-weight: bold;
+}
+
+html[lang="ckb"] .block {
+    font-family: 'calibri', sans-serif;
+    font-weight: bold;
+}
+
+html[lang="ckb"] .MonitoringPanel {
+    direction: rtl;
+}
+
+html[lang="ckb"] .HeartRate,
+html[lang="ckb"] .PatientStatus,
+html[lang="ckb"] .CaretakerAlert {
+    direction: rtl;
+    text-align: right;
+    font-family: 'calibri', sans-serif;
+}
+
+/* =========================
+KEYBOARD MODE
+========================= */
+
+.KeyboardMode {
     flex: 1;
-    margin: 5px;
-    font-size: 20px;
-    text-align: left;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: #1c0b73;
+    border-radius: 15px;
+}
+
+.KeyboardMode[hidden] {
+    display: none;
+}
+
+/* SUGGESTIONS */
+
+.KeyboardSuggestions {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.KeyboardSuggestions h3 {
+    margin: 0;
+    font-size: 17px;
     color: #c6d6fb;
-    font-family: 'calibri';
+}
+
+#suggestionList {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    min-height: 0;
+}
+
+.suggestion {
+    border: none;
+    border-radius: 9px;
+    background: #e6eea2;
+    color: #14284b;
+    font-size: clamp(13px, 1.2vw, 17px);
+    font-weight: bold;
+    padding: 8px;
+    cursor: pointer;
+}
+
+/* TYPED TEXT */
+
+.KeyboardText {
+    flex: 0 0 65px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #c6d6fb;
+    color: #14284b;
+    font-size: 22px;
+    font-weight: bold;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+/* KEYBOARD */
+
+.KeyboardKeys {
+    flex: 3;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.KeyRow {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+}
+
+.key {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    border-radius: 9px;
+    background: #c6d6fb;
+    color: #14284b;
+    font-size: clamp(16px, 1.8vw, 25px);
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+.key:hover {
+    background: #f5f49a;
+}
+
+.key-delete {
+    background: #e6a2a2;
+    flex: 1.3;
+}
+
+.key-special {
+    flex: 1.5;
+    font-size: 17px;
+}
+
+.key-space {
+    flex: 5;
+}
+
+/* LIGHT THEME */
+
+.light-theme .KeyboardMode {
+    background: #cbdcf8;
+}
+
+.light-theme .KeyboardSuggestions h3 {
+    color: #14284b;
+}
+
+.MainLayout {
+    position: relative;
+}
+
+.KeyboardMode {
+    width: 100%;
+    height: 100%;
+}
+
+/* =========================
+KEYBOARD MODE
+========================= */
+
+.KeyboardMode {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: #1c0b73;
+    border: 1px solid rgba(198, 214, 251, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.KeyboardMode[hidden] {
+    display: none;
+}
+
+/* SUGGESTIONS */
+
+.KeyboardSuggestions {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.KeyboardSuggestions h3 {
+    margin: 0;
+    color: #c6d6fb;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+}
+
+#suggestionList {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    min-height: 0;
+}
+
+.suggestion {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: #c6d6fb;
+    color: #14284b;
+    font-size: clamp(13px, 1.2vw, 17px);
+    font-weight: bold;
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.suggestion:hover {
+    background: #e6eea2;
+    transform: translateY(-2px);
+}
+
+/* TYPED TEXT */
+
+.KeyboardText {
+    flex: 0 0 65px;
+    display: flex;
+    align-items: center;
+    padding: 12px 18px;
+    border: 2px solid #8eace0;
+    border-radius: 12px;
+    background: #edf3ff;
+    color: #14284b;
+    font-size: 22px;
+    font-weight: bold;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+}
+
+/* KEYBOARD */
+
+.KeyboardKeys {
+    flex: 3;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.KeyRow {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.key {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #a8bee8;
+    border-radius: 11px;
+    background: #c6d6fb;
+    color: #14284b;
+    font-size: clamp(16px, 1.8vw, 25px);
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.16);
+    transition: background 0.15s, transform 0.15s;
+}
+
+.key:hover {
+    background: #e6eea2;
+    transform: translateY(-2px);
+}
+
+.key:active {
+    transform: scale(0.96);
+}
+
+.key-delete {
+    background: #e6a2a2;
+    border-color: #d88d8d;
+    flex: 1.3;
+}
+
+.key-special {
+    flex: 1.5;
+    font-size: 17px;
+}
+
+.key-space {
+    flex: 5;
+    background: #a9c3ef;
+}
+
+/* LIGHT THEME */
+
+.light-theme .KeyboardMode {
+    background: #98a6cb;
+    border-color: #9cb1db;
+}
+
+.light-theme .KeyboardSuggestions h3 {
+    color: #14284b;
+}
+
+/* =========================
+KEYBOARD MODE LAYOUT
+========================= */
+
+.MainLayout {
+    position: relative;
+}
+
+body.keyboard-active {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+body.keyboard-active .topbar {
+    width: 100%;
+    height: 7%;
+}
+
+body.keyboard-active .MainLayout {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.keyboard-active .KeyboardMode {
+    width: 100%;
+    height: 100%;
+}
+
+/* VERTICAL MONITORING */
+
+body.keyboard-active .MonitoringPanel {
+    width: 125px;
+    height: 93%;
+    flex-shrink: 0;
+    padding: 6px;
+    gap: 7px;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+body.keyboard-active .HeartRate,
+body.keyboard-active .PatientStatus,
+body.keyboard-active .CaretakerAlert {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 7px;
+    border-radius: 9px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body.keyboard-active .MonitoringPanel h3 {
+    font-size: 11px;
+    margin: 0 0 7px;
+}
+
+body.keyboard-active .MonitoringPanel p {
+    font-size: 12px;
+    margin: 0;
+}
+
+/* LIGHT THEME MONITORING */
+
+.light-theme .KeyboardMode {
+    background: #97b1db;
+}
+
+/* KURDISH KEYBOARD */
+
+html[lang="ckb"] .KeyboardMode {
+    direction: rtl;
+    font-family: 'calibri', sans-serif;
+}
+
+html[lang="ckb"] .KeyboardMode .key,
+html[lang="ckb"] .KeyboardMode .suggestion,
+html[lang="ckb"] .KeyboardText {
+    font-family: 'calibri', sans-serif;
+    font-weight: bold;
 }

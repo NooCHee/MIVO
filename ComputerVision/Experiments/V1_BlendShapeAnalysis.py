@@ -56,7 +56,7 @@ while True:
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
     mp_image = mp.Image(
-        image_format=mp.ImageFormat.SRGB,
+        image_format=mp.ImageFormat.SRGB,   
         data=rgb_frame
     )
 
@@ -127,12 +127,15 @@ while True:
                 values.get("eyeSquintRight", 0) > 0.45
             )
 
-            blink = (
-                values.get("eyeBlinkLeft", 0) > 0.65 and
-                values.get("eyeBlinkRight", 0) > 0.65
-            )
+            # blink = (
+            #     values.get("eyeBlinkLeft", 0) > 0.65 and
+            #     values.get("eyeBlinkRight", 0) > 0.65
+            # )
 
-            mouth_open = values.get("jawOpen", 0) > 0.45
+            smile = (
+                values.get("mouthSmileLeft", 0) > 0.45 and
+                values.get("mouthSmileRight", 0) > 0.45
+            )
 
             gesture = "NEUTRAL"
 
@@ -140,10 +143,10 @@ while True:
                 gesture = "EYEBROWS RAISED"
             elif squint:
                 gesture = "SQUINT"
-            elif blink:
-                gesture = "BLINK"
-            elif mouth_open:
-                gesture = "MOUTH OPEN"
+            # elif blink:
+            #     gesture = "BLINK"
+            elif smile:
+                gesture = "SMILE"
 
             # Send each gesture once until neutral returns
             current_time = time.time()

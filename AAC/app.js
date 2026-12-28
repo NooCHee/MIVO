@@ -1,22 +1,49 @@
-
 const panel = document.getElementById("optionsPanel");
+const keyboardButton = document.getElementById("keyboardMode");
+const keyboardScreen = document.getElementById("keyboardScreen");
+const leftPanel = document.querySelector(".LeftPanel");
+const rightPanel = document.getElementById("optionsPanel");
+
+keyboardButton.addEventListener("click", () => {
+
+    const isKeyboardOpen = !keyboardScreen.hidden;
+
+    keyboardScreen.hidden = isKeyboardOpen;
+
+    leftPanel.style.display = isKeyboardOpen ? "" : "none";
+    rightPanel.style.display = isKeyboardOpen ? "" : "none";
+
+    document.body.classList.toggle("keyboard-active", !isKeyboardOpen);
+});
 
 const options = {
-    Water: ["I'm thirsty", "I need help drinking", "Warm water", "Cold Water", "Tea", "Juice"],
+    Thirsty: ["I want water", "Warm water", "Cold Water", "Tea", "Juice"],
     Food: ["I'm hungry", "I want something to eat", "I don't like this food"],
     Pain: ["My head hurts", "My chest hurts", "My stomach hurts", "My back hurts", "My arm hurts", "My leg hurts"],
-    Toilet: ["I need the toilet", "I need help using the toilet"],
+    Toilet: ["I need the toilet", "I want to shower"],
     Sleep: ["I want to sleep in bed", "I want to Incline nap"],
-    TurnMe: ["Turn me left", "Turn me right", "Please change my position"],
+    TurnMe: ["Turn me left", "Turn me right"],
     No: ["No"],
     Yes: ["Yes"],
     Help: ["I need help", "Please call my caretaker"]
 };
 
+const kurdishOptions = {
+    Thirsty: ["تینوومە", "یارمەتیم بدە بۆ خواردنەوە", "ئاوی گەرم", "ئاوی سارد", "چا", "شەربەت"],
+    Food: ["برسیمە", "دەمەوێت شتێک بخۆم", "ئەم خواردنەم پێ خۆش نییە"],
+    Pain: ["سەرم ئازار دەکات", "سنگم ئازار دەکات", "سکەم ئازار دەکات", "پشتم ئازار دەکات", "باڵم ئازار دەکات", "قاچم ئازار دەکات"],
+    Toilet: ["دەمەوێت بچمە ئاودەست", "پێویستم بە یارمەتییە بۆ چوونە ئاودەست"],
+    Sleep: ["دەمەوێت لە جێگا بخەوم", "دەمەوێت پاڵ بکەوم"],
+    TurnMe: ["بۆ لای چەپم بوەرگێڕە", "بۆ لای ڕاستم بوەرگێڕە", "تکایە پێگەکەم بگۆڕە"],
+    No: ["نەخێر"],
+    Yes: ["بەڵێ"],
+    Help: ["پێویستم بە یارمەتییە", "تکایە پەرستارەکەم بانگ بکە"]
+};
+
 // SETTINGS
 const LOW_BPM = 75;
 const HIGH_BPM = 100;
-const ALERT_CONFIRM = 4;
+const ALERT_CONFIRM = 3;
 
 // AAC VOICE OUTPUT
 function speak(message) {
@@ -27,16 +54,24 @@ function speak(message) {
 
     window.speechSynthesis.cancel();
 
+    const isKurdish = document.documentElement.lang === "ckb";
     const voices = window.speechSynthesis.getVoices();
-
-    const femaleVoice = voices.find(voice =>
-        /female|zira|samantha|aria|jenny/i.test(voice.name)
-    );
 
     const speech = new SpeechSynthesisUtterance(message);
 
-    speech.voice = femaleVoice || null;
-    speech.lang = "en-US";
+    if (isKurdish) {
+        speech.lang = "ku";
+        speech.voice = voices.find(voice =>
+            /^(ku|ckb)/i.test(voice.lang)
+        ) || null;
+    } else {
+        speech.lang = "en-US";
+
+        speech.voice = voices.find(voice =>
+            /female|zira|samantha|aria|jenny/i.test(voice.name)
+        ) || null;
+    }
+
     speech.rate = 0.9;
     speech.pitch = 1.1;
     speech.volume = 1;
@@ -46,7 +81,12 @@ function speak(message) {
 function showOptions(category) {
     panel.innerHTML = "";
 
-    const selectedOptions = options[category];
+    const isKurdish = document.documentElement.lang === "ckb";
+
+    const selectedOptions = isKurdish
+        ? kurdishOptions[category]
+        : options[category];
+
     if (!selectedOptions) return;
 
     for (const phrase of selectedOptions) {
@@ -356,7 +396,6 @@ monitoringPanel.addEventListener("click", async () => {
 
 
 // AUTOMATIC RECONNECTION
-
 async function reconnectAuthorizedSensor() {
     if (!("serial" in navigator)) return;
 
@@ -421,12 +460,12 @@ gestureSocket.onmessage = (event) => {
     }
 
     // Blink: select and speak phrase
-    else if (gesture === "BLINK" && currentCategory) {
+    else if (gesture === "SQUINT" && currentCategory) {
         optionButtons[selectedOptionIndex]?.click();
     }
 
     // Mouth open: return to categories
-    else if (gesture === "MOUTH OPEN" && currentCategory) {
+    else if (gesture === "SMILE" && currentCategory) {
         currentCategory = null;
         selectedOptionIndex = 0;
         panel.innerHTML = "";
@@ -437,3 +476,124 @@ gestureSocket.onmessage = (event) => {
 gestureSocket.onclose = () => {
     console.log("MIVO gesture connection closed");
 };
+
+// NAVBAR CONTROLS
+
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+
+themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("light-theme");
+
+    const isLight = document.body.classList.contains("light-theme");
+
+    themeIcon.innerHTML = isLight
+        ? `<circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2 M12 20v2 M4.93 4.93l1.42 1.42
+        M17.65 17.65l1.42 1.42 M2 12h2 M20 12h2
+        M4.93 19.07l1.42-1.42 M17.65 6.35l1.42-1.42"/>`
+        : `<path d="M20.9 13A9 9 0 0 1 11 3.1
+        9 9 0 1 0 20.9 13Z"/>`;
+});
+
+document.getElementById("kuButton").addEventListener("click", () => {
+    window.location.href = "index2.html";
+});
+
+document.getElementById("enButton").addEventListener("click", () => {
+    window.location.href = "index.html";
+});
+
+// =========================
+// KEYBOARD FUNCTIONALITY
+// =========================
+
+const typedText = document.getElementById("typedText");
+const keyboardKeys = keyboardScreen.querySelectorAll(".key");
+const suggestionList = document.getElementById("suggestionList");
+
+let keyboardText = "";
+
+function updateKeyboardText() {
+    typedText.textContent = keyboardText || "Start typing...";
+    updateSuggestions();
+}
+
+// Get phrases from the current language
+function getAllPhrases() {
+    const isKurdish = document.documentElement.lang === "ckb";
+    const phraseGroups = isKurdish ? kurdishOptions : options;
+
+    return Object.values(phraseGroups).flat();
+}
+
+// Update suggestions based on what the user types
+function updateSuggestions() {
+    const allPhrases = getAllPhrases();
+    const searchText = keyboardText.trim().toLowerCase();
+
+    let matches;
+
+    if (!searchText) {
+        matches = allPhrases.slice(0, 3);
+    } else {
+        matches = allPhrases.filter(phrase =>
+            phrase.toLowerCase().includes(searchText)
+        ).slice(0, 5);
+    }
+
+    suggestionList.innerHTML = "";
+
+    matches.forEach(phrase => {
+        const button = document.createElement("button");
+
+        button.className = "suggestion";
+        button.textContent = phrase;
+
+        button.addEventListener("click", () => {
+            keyboardText = phrase;
+            updateKeyboardText();
+        });
+
+        suggestionList.appendChild(button);
+    });
+
+    if (matches.length === 0) {
+        suggestionList.textContent = "No suggestions";
+    }
+}
+
+// Handle keyboard buttons
+keyboardKeys.forEach(button => {
+    button.addEventListener("click", () => {
+
+        const action = button.dataset.action;
+
+        if (action === "clear") {
+            keyboardText = "";
+        }
+
+        else if (action === "speak") {
+            if (keyboardText.trim()) {
+                speak(keyboardText);
+            }
+        }
+
+        else if (button.classList.contains("key-delete")) {
+            keyboardText = Array.from(keyboardText).slice(0, -1).join("");
+        }
+
+        else if (button.classList.contains("key-space")) {
+            keyboardText += " ";
+        }
+
+        else {
+            keyboardText += button.textContent;
+        }
+
+        updateKeyboardText();
+    });
+});
+
+// Show initial suggestions
+updateSuggestions();
